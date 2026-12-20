@@ -180,6 +180,22 @@ manotify help send            # every single flag
 manotify --help-all           # every command's help at once (handy for agents)
 ```
 
+## For scripts and agents
+
+manotify is made to be driven by scripts and AI agents (Claude Code, Codex & friends), not just typed by hand. tell ur agent "run `manotify --help-all`, then ping me when the build's done" and it'll figure out the rest.
+
+- **`manotify --help-all`** prints every command's full help in one go, so an agent learns the whole tool from a single read
+- **`-w`** waits and prints one line, what u did: the button id, ur reply text, `@CLICK`, `@DISMISS` or `@TIMEOUT`. add `-j` for JSON
+- **exit codes** are stable: `0` ok, `1` error, `2` dismissed or timed out with `-w`, `64` bad usage
+- **`-j`** gives JSON on `send`, `list`, `status` and `sender list`
+- **`-f note.json`** takes every `send` option from a JSON file, with a [JSON Schema](schema/send.schema.json), so no shell quoting fights
+- **`-D`** is a dry run: prints the request as JSON, sends nothing
+
+```sh
+choice=$(manotify -n ci -t "deploy to prod?" -A yes:Deploy -A no:Skip -T 300 -w) || exit 1
+[ "$choice" = yes ] && ./deploy.sh
+```
+
 ## All the flags
 
 | Short | Long | What |

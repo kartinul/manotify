@@ -84,7 +84,7 @@ struct Send: AsyncParsableCommand {
     @Option(help: "Bundle ID to activate on click.") var activate: String?
     @Flag(name: .shortAndLong, help: "Wait and print what the user did. Exit 2 if dismissed or timed out.") var wait = false
     @Option(name: [.customShort("T"), .long], help: "Seconds to wait before removing it. Implies --wait.") var timeout: Double?
-    @Flag(name: .shortAndLong, help: "Print JSON.") var json = false
+    @Flag(name: .shortAndLong, help: "Print JSON: the ID, or with -w the full response.") var json = false
     @Flag(name: [.customShort("D"), .long], help: "Print the request without sending it.") var dryRun = false
 
     @Option(name: [.customShort("d"), .customLong("in")], help: "Delay: 90s, 5m, 2h, 1d.") var delay: String?

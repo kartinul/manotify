@@ -158,7 +158,7 @@ struct SenderCommand: ParsableCommand {
 
     struct Add: ParsableCommand {
         static let configuration = CommandConfiguration(abstract: "Create a sender. Use -sf or -i for its icon.")
-        @Argument var name: String
+        @Argument(help: "Sender name, used with -n: letters, numbers, - and _.") var name: String
         @Option(help: "Name shown on notifications.") var displayName: String?
         @OptionGroup var icon: IconOptions
 
@@ -173,7 +173,7 @@ struct SenderCommand: ParsableCommand {
 
     struct Edit: ParsableCommand {
         static let configuration = CommandConfiguration(abstract: "Change a sender's icon or display name.")
-        @Argument var name: String
+        @Argument(help: "The sender to change.") var name: String
         @Option(help: "Name shown on notifications.") var displayName: String?
         @OptionGroup var icon: IconOptions
 
@@ -186,7 +186,7 @@ struct SenderCommand: ParsableCommand {
 
     struct Rm: ParsableCommand {
         static let configuration = CommandConfiguration(abstract: "Delete senders.")
-        @Argument var names: [String]
+        @Argument(help: "The senders to delete.") var names: [String]
 
         func validate() throws {
             try names.forEach(validateSenderName)
