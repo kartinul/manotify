@@ -145,6 +145,28 @@ manotify -t "gym" --every tue@18:00        # every tuesday (or daily@18:00)
 
 macos holds these, so they fire even if ur terminal is closed.
 
+## From a JSON file
+
+tired of flags? put them in a file. keys are the long flag names:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/kartinul/manotify/main/schema/send.schema.json",
+  "title": "build done",
+  "body": "savecodex compiled in 3.2s",
+  "sender": "ci",
+  "action": ["yes:Ship", "no:Wait"],
+  "wait": true
+}
+```
+
+```sh
+manotify -f note.json
+manotify -f note.json -t "override"   # flags on the command line win
+```
+
+the `$schema` line gets u autocomplete in vs code & friends. [schema](schema/send.schema.json)
+
 ## Managing
 
 ```sh
@@ -183,6 +205,7 @@ manotify help send            # every single flag
 | `-d` | `--in` | delay |
 | `-j` | `--json` | json output |
 | `-D` | `--dry-run` | print, don't send |
+| `-f` | `--file` | read these flags from a json file |
 
 long only, cuz nobody's remembering a letter for these: `--weight` `--scale` `--style` `--palette` `--value` `--relevance` `--badge` `--user-info` `--filter` `--action-opt` `--action-icon` `--report-dismiss` `--show-hidden-title` `--show-hidden-subtitle` `--attach-type` `--activate` `--at` `--repeat` `--every`
 

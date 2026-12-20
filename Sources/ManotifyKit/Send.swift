@@ -40,6 +40,7 @@ struct Send: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Send a notification (default command).")
 
     @Argument(help: ArgumentHelp("Title, same as -t.", valueName: "title")) var text: String?
+    @Option(name: .shortAndLong, help: "JSON file of these options, keyed by long name. Command-line flags win.", completion: .file(extensions: ["json"])) var file: String?
     @Option(name: .shortAndLong, parsing: .unconditional, help: "Title.") var title: String?
     @Option(name: [.customShort("u"), .long], parsing: .unconditional, help: "Subtitle.") var subtitle: String?
     @Option(name: .shortAndLong, parsing: .unconditional, help: "Body, or - for stdin. Piped stdin is read automatically.") var body: String?

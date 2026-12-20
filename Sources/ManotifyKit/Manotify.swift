@@ -21,7 +21,7 @@ func printJSON(_ value: Any) {
 public func launch() -> Never {
     if launchedBySystem { respondToSystemLaunch() }
     Task {
-        await Manotify.main()
+        await Manotify.main(expandingFile(Array(CommandLine.arguments.dropFirst())))
         exit(0)
     }
     NSApplication.shared.run()

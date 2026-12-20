@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/kartinul/manotify/main/schema/send.schema.json",
+  "title": "manotify send",
+  "description": "Options for manotify send --file. Keys are the long option names.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "Title."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Subtitle."
+    },
+    "body": {
+      "type": "string",
+      "description": "Body."
+    },
+    "symbol": {
+      "type": "string",
+      "description": "SF Symbol name (-sf)."
+    },
+    "color": {
+      "type": "string",
+      "description": "Symbol color: white, ffffff, '#ffffff', 255,0,0."
+    },
+    "background": {
+      "type": "string",
+      "description": "Background color."
+    },
+    "weight": {
+      "type": "string",
+      "description": "Symbol weight.",
+      "enum": [
+        "ultralight",
+        "thin",
+        "light",
+        "regular",
+        "medium",
+        "semibold",
+        "bold",
+        "heavy",
+        "black"
+      ]
+    },
+    "scale": {
+      "type": "string",
+      "description": "Symbol scale.",
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "style": {
+      "type": "string",
+      "description": "Symbol style.",
+      "enum": [
+        "mono",
+        "hierarchical",
+        "palette",
+        "multicolor"
+      ]
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Palette colors, used with style palette."
+    },
+    "value": {
+      "type": "number",
+      "description": "Variable symbol value.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "image": {
+      "type": "string",
+      "description": "Custom image used instead of a symbol. Relative to the current directory."
+    },
+    "attach": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Audio, image or movie attachments. Relative to the current directory."
+    },
+    "attach-type": {
+      "type": "string",
+      "description": "UTI of image and attach files, such as public.jpeg."
+    },
+    "sound": {
+      "type": "string",
+      "description": "Sound: default, none or a name."
+    },
+    "group": {
+      "type": "string",
+      "description": "Group notifications into a stack."
+    },
+    "id": {
+      "type": "string",
+      "description": "ID; reusing one replaces that notification."
+    },
+    "level": {
+      "type": "string",
+      "description": "Interruption level.",
+      "enum": [
+        "passive",
+        "active",
+        "time-sensitive",
+        "critical"
+      ]
+    },
+    "sender": {
+      "type": "string",
+      "description": "Send from this sender."
+    },
+    "relevance": {
+      "type": "number",
+      "description": "Sort order in the stack.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "badge": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "App badge number."
+    },
+    "user-info": {
+      "description": "Data stored on the notification and returned by json. Objects are serialized."
+    },
+    "filter": {
+      "type": "string",
+      "description": "Focus filter criteria."
+    },
+    "action": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^:]+"
+      },
+      "description": "Buttons as id:title."
+    },
+    "action-opt": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^:]+:"
+      },
+      "description": "Action options as id:destructive,auth,foreground."
+    },
+    "action-icon": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^:]+:"
+      },
+      "description": "Action icons as id:symbol."
+    },
+    "reply": {
+      "type": "string",
+      "description": "Add a text reply button with this placeholder."
+    },
+    "report-dismiss": {
+      "type": "boolean",
+      "description": "Report explicit dismissals."
+    },
+    "show-hidden-title": {
+      "type": "boolean",
+      "description": "Show the title when previews are hidden."
+    },
+    "show-hidden-subtitle": {
+      "type": "boolean",
+      "description": "Show the subtitle when previews are hidden."
+    },
+    "open": {
+      "type": "string",
+      "description": "URL or path to open on click."
+    },
+    "exec": {
+      "type": "string",
+      "description": "Shell command to run on click."
+    },
+    "activate": {
+      "type": "string",
+      "description": "Bundle ID to activate on click."
+    },
+    "wait": {
+      "type": "boolean",
+      "description": "Wait and print what the user did."
+    },
+    "timeout": {
+      "type": "number",
+      "description": "Seconds to wait before removing it. Implies wait.",
+      "exclusiveMinimum": 0
+    },
+    "json": {
+      "type": "boolean",
+      "description": "Print JSON."
+    },
+    "dry-run": {
+      "type": "boolean",
+      "description": "Print the request without sending it."
+    },
+    "in": {
+      "type": "string",
+      "description": "Delay: 90s, 5m, 2h, 1d."
+    },
+    "at": {
+      "type": "string",
+      "description": "Time: HH:MM or 'yyyy-MM-dd HH:mm'."
+    },
+    "repeat": {
+      "type": "boolean",
+      "description": "Repeat in (60s or more) or at HH:MM."
+    },
+    "every": {
+      "type": "string",
+      "description": "Recurring time: 14:00, daily@14:00 or tue@14:00."
+    }
+  }
+}
