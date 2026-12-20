@@ -45,9 +45,6 @@ struct Send: AsyncParsableCommand {
     @Option(name: .shortAndLong, parsing: .unconditional, help: "Body, or - for stdin. Piped stdin is read automatically.") var body: String?
     @OptionGroup(title: "Icon") var icon: IconOptions
     @Option(name: [.customShort("a"), .long], help: "Extra audio, image or movie attachment, repeatable.", completion: .file()) var attach: [String] = []
-    @Option(help: "Crop the thumbnail: x,y,w,h from 0 to 1.") var clip: String?
-    @Option(help: "Thumbnail frame number or movie seconds.") var thumbTime: Double?
-    @Flag(help: "Hide the attachment thumbnail.") var noThumb = false
     @Option(help: "Type of -i and -a files as a UTI, such as public.jpeg, when the extension is missing or wrong.") var attachType: String?
 
     @Option(name: .shortAndLong, help: "Sound: default, none or a name.") var sound = "default"
@@ -96,15 +93,8 @@ struct Send: AsyncParsableCommand {
         if let attachType, !isAttachableType(attachType) {
             throw ValidationError("--attach-type must be an image, audio or movie UTI, such as public.jpeg")
         }
-        if let clip, parseClip(clip) == nil { throw ValidationError("--clip must be x,y,w,h from 0 to 1") }
         if let sender { try validateSenderName(sender) }
         _ = try makeTrigger()
-    }
-
-    private func parseClip(_ text: String) -> CGRect? {
-        let parts = text.split(separator: ",").compactMap { Double($0) }
-        guard parts.count == 4, parts.allSatisfy({ (0...1).contains($0) }) else { return nil }
-        return CGRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3])
     }
 
     func makeTrigger() throws -> UNNotificationTrigger? {
@@ -227,20 +217,13 @@ struct Send: AsyncParsableCommand {
     }
 
     private func attachment(_ path: String, typeHint: String?) throws -> UNNotificationAttachment {
-        var options: [String: Any] = [:]
-        options[UNNotificationAttachmentOptionsTypeHintKey] = typeHint
-        if noThumb { options[UNNotificationAttachmentOptionsThumbnailHiddenKey] = true }
-        if let thumbTime { options[UNNotificationAttachmentOptionsThumbnailTimeKey] = thumbTime }
-        if let clip, let rect = parseClip(clip) {
-            options[UNNotificationAttachmentOptionsThumbnailClippingRectKey] = rect.dictionaryRepresentation
-        }
         guard FileManager.default.fileExists(atPath: path) else { throw ValidationError("no such file: \(path)") }
         // The system moves attachments into its store, so hand it a copy.
         let copy = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension((path as NSString).pathExtension)
         try FileManager.default.copyItem(atPath: path, toPath: copy.path)
-        return try UNNotificationAttachment(identifier: UUID().uuidString, url: copy, options: options)
+        return try UNNotificationAttachment(identifier: UUID().uuidString, url: copy, options: typeHint.map { [UNNotificationAttachmentOptionsTypeHintKey: $0] })
     }
 
     private func makeActions() -> [UNNotificationAction] {
