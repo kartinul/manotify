@@ -1,7 +1,7 @@
 import AppKit
 import ArgumentParser
 
-let version = "0.1.0"
+let version = "1.0.0"
 
 struct Failure: LocalizedError {
     let errorDescription: String?
