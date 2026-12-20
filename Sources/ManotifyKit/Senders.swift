@@ -90,6 +90,12 @@ enum Senders {
         return app
     }
 
+    /// Re-runs this command as the sender, unless it already is that sender.
+    static func become(_ name: String) throws {
+        let app = try ensureCurrent(name)
+        if Bundle.main.bundleIdentifier != bundleID(name) { try handOff(to: app) }
+    }
+
     static func handOff(to app: URL) throws -> Never {
         let path = executable(app).path
         let arguments = ([path] + CommandLine.arguments.dropFirst()).map { strdup($0) } + [nil]

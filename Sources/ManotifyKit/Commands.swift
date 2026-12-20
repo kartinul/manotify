@@ -2,8 +2,10 @@ import AppKit
 import ArgumentParser
 import UserNotifications
 
-private func describe(_ content: UNNotificationContent, id: String) -> [String: Any] {
-    ["id": id, "title": content.title, "subtitle": content.subtitle, "body": content.body, "group": content.threadIdentifier]
+private func describe(_ content: UNNotificationContent, id: String, date: Date?) -> [String: Any] {
+    var item: [String: Any] = ["id": id, "title": content.title, "subtitle": content.subtitle, "body": content.body, "group": content.threadIdentifier]
+    item["date"] = date.map { ISO8601DateFormatter().string(from: $0) }
+    return item
 }
 
 struct List: AsyncParsableCommand {
@@ -15,8 +17,8 @@ struct List: AsyncParsableCommand {
     func run() async throws {
         let center = try notificationCenter()
         let both = pending == delivered
-        let waiting = pending || both ? await center.pendingNotificationRequests().map { describe($0.content, id: $0.identifier) } : []
-        let shown = delivered || both ? await center.deliveredNotifications().map { describe($0.request.content, id: $0.request.identifier) } : []
+        let waiting = pending || both ? await center.pendingNotificationRequests().map { describe($0.content, id: $0.identifier, date: ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()) } : []
+        let shown = delivered || both ? await center.deliveredNotifications().map { describe($0.request.content, id: $0.request.identifier, date: $0.date) } : []
         if json { return printJSON(["pending": waiting, "delivered": shown]) }
         for (state, items) in [("pending", waiting), ("delivered", shown)] {
             for item in items { print("\(state)\t\(item["id"] ?? "")\t\(item["title"] ?? "")") }
@@ -47,6 +49,24 @@ struct Remove: AsyncParsableCommand {
     }
 }
 
+struct Badge: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Set the app badge without sending a notification.")
+    @Argument(help: "Badge number; 0 clears it.") var count: Int
+    @Option(name: [.customShort("n"), .long], help: "Badge this sender instead.") var sender: String?
+
+    func validate() throws {
+        if count < 0 { throw ValidationError("the badge must be 0 or more") }
+        if let sender { try validateSenderName(sender) }
+    }
+
+    func run() async throws {
+        if let sender { try Senders.become(sender) }
+        let center = try notificationCenter()
+        try await ensureAuthorized(center)
+        try await center.setBadgeCount(count)
+    }
+}
+
 struct Auth: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Ask for notification permission.")
     @Flag(help: "Skip the prompt and deliver quietly to Notification Center.") var provisional = false
@@ -69,12 +89,18 @@ struct Status: AsyncParsableCommand {
     }
 
     func run() async throws {
-        let settings = await (try notificationCenter()).notificationSettings()
+        let center = try notificationCenter()
+        let settings = await center.notificationSettings()
         let authorization = switch settings.authorizationStatus {
         case .authorized: "authorized"
         case .denied: "denied"
         case .provisional: "provisional"
         default: "not determined"
+        }
+        let previews = switch settings.showPreviewsSetting {
+        case .always: "always"
+        case .whenAuthenticated: "when unlocked"
+        default: "never"
         }
         let style = switch settings.alertStyle {
         case .alert: "alert"
@@ -87,6 +113,8 @@ struct Status: AsyncParsableCommand {
             "badge": name(settings.badgeSetting), "notificationCenter": name(settings.notificationCenterSetting),
             "lockScreen": name(settings.lockScreenSetting), "timeSensitive": name(settings.timeSensitiveSetting),
             "critical": name(settings.criticalAlertSetting), "scheduledDelivery": name(settings.scheduledDeliverySetting),
+            "showPreviews": previews, "directMessages": name(settings.directMessagesSetting),
+            "contentExtensions": center.supportsContentExtensions ? "supported" : "unsupported",
         ]
         if json { return printJSON(report) }
         report.sorted { $0.key < $1.key }.forEach { print("\($0.key): \($0.value)") }

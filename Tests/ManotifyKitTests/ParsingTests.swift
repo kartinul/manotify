@@ -55,6 +55,8 @@ final class ParsingTests: XCTestCase {
             ["-t", "x", "--in", "5m", "--at", "10:00"],
             ["-t", "x", "--user-info", "{nope"],
             ["-t", "x", "-n", "../evil"],
+            ["-t", "x", "-a", "a", "--attach-type", "public.plain-text"],
+            ["-t", "x", "-a", "a", "--attach-type", "jpg"],
         ] {
             XCTAssertThrowsError(try Send.parseAsRoot(arguments), "\(arguments)")
         }
@@ -63,5 +65,16 @@ final class ParsingTests: XCTestCase {
     func testActionParsing() {
         XCTAssertEqual(ActionSpec(argument: "yes:Yes: do it")?.title, "Yes: do it")
         XCTAssertEqual(ActionSpec(argument: "Yes")?.id, "Yes")
+    }
+
+    func testAttachTypes() {
+        for type in ["public.jpeg", "public.png", "public.mp3", "com.apple.quicktime-movie"] { XCTAssertTrue(isAttachableType(type), type) }
+        for type in ["public.plain-text", "com.adobe.pdf", "nope.nope", "jpg", ""] { XCTAssertFalse(isAttachableType(type), type) }
+    }
+
+    func testBadge() throws {
+        XCTAssertEqual((try Manotify.parseAsRoot(["badge", "3", "-n", "ci"]) as? Badge)?.count, 3)
+        XCTAssertThrowsError(try Badge.parseAsRoot(["--", "-1"]))
+        XCTAssertThrowsError(try Badge.parseAsRoot(["2", "-n", "../evil"]))
     }
 }

@@ -1,5 +1,6 @@
 import AppKit
 import ArgumentParser
+import UniformTypeIdentifiers
 import UserNotifications
 
 enum Level: String, CaseIterable, ExpressibleByArgument {
@@ -25,6 +26,11 @@ struct ActionSpec: Equatable, ExpressibleByArgument {
     }
 }
 
+func isAttachableType(_ identifier: String) -> Bool {
+    guard let type = UTType(identifier) else { return false }
+    return [.image, .audio, .movie].contains(where: type.conforms)
+}
+
 func parsePair(_ text: String) -> (id: String, value: String)? {
     let parts = text.split(separator: ":", maxSplits: 1).map(String.init)
     return parts.count == 2 ? (parts[0], parts[1]) : nil
@@ -42,6 +48,7 @@ struct Send: AsyncParsableCommand {
     @Option(help: "Crop the thumbnail: x,y,w,h from 0 to 1.") var clip: String?
     @Option(help: "Thumbnail frame number or movie seconds.") var thumbTime: Double?
     @Flag(help: "Hide the attachment thumbnail.") var noThumb = false
+    @Option(help: "Type of -i and -a files as a UTI, such as public.jpeg, when the extension is missing or wrong.") var attachType: String?
 
     @Option(name: .shortAndLong, help: "Sound: default, none or a name.") var sound = "default"
     @Option(name: .shortAndLong, help: "Group notifications into a stack.") var group: String?
@@ -61,6 +68,7 @@ struct Send: AsyncParsableCommand {
     @Option(help: "Hidden preview text.") var hiddenText: String?
     @Option(help: "Group summary format, such as '%u new'.") var summary: String?
     @Flag(help: "Show the title when previews are hidden.") var showHiddenTitle = false
+    @Flag(help: "Show the subtitle when previews are hidden.") var showHiddenSubtitle = false
 
     @Option(name: .shortAndLong, help: "URL or path to open on click.") var open: String?
     @Option(name: [.customShort("x"), .long], help: "Shell command to run on click.") var exec: String?
@@ -86,6 +94,9 @@ struct Send: AsyncParsableCommand {
         if repeats && delay == nil && at == nil { throw ValidationError("--repeat needs --in or --at") }
         if let userInfo, (try? JSONSerialization.jsonObject(with: Data(userInfo.utf8))) == nil {
             throw ValidationError("--user-info must be JSON")
+        }
+        if let attachType, !isAttachableType(attachType) {
+            throw ValidationError("--attach-type must be an image, audio or movie UTI, such as public.jpeg")
         }
         if let clip, parseClip(clip) == nil { throw ValidationError("--clip must be x,y,w,h from 0 to 1") }
         if let sender { try validateSenderName(sender) }
@@ -122,21 +133,22 @@ struct Send: AsyncParsableCommand {
         if dryRun { return printDryRun(content, identifier) }
 
         if let sender {
-            let hasIcon = icon.symbol != nil || icon.image != nil
-            if !Senders.exists(sender) && hasIcon {
+            if !Senders.exists(sender) && (icon.symbol != nil || icon.image != nil) {
                 try Senders.create(sender, displayName: nil, icon: icon)
                 Senders.waitUntilRegistered(sender)
             }
-            let bundle = try Senders.ensureCurrent(sender)
-            if Bundle.main.bundleIdentifier != Senders.bundleID(sender) { try Senders.handOff(to: bundle) }
+            try Senders.become(sender)
         }
 
         let center = try notificationCenter()
         try await ensureAuthorized(center)
         await warnIfLevelUnavailable(center)
         content.attachments = try makeAttachments()
-        if sender == nil, icon.symbol != nil || icon.image != nil {
-            content.attachments.insert(try attachment(icon.symbol != nil ? icon.cachedThumbnail().path : icon.image!), at: 0)
+        if sender == nil, icon.symbol != nil {
+            content.attachments.insert(try attachment(icon.cachedThumbnail().path, typeHint: nil), at: 0)
+        }
+        if sender == nil, let image = icon.image {
+            content.attachments.insert(try attachment(image, typeHint: attachType), at: 0)
         }
         if let category = makeCategory() {
             content.categoryIdentifier = category.identifier
@@ -213,11 +225,12 @@ struct Send: AsyncParsableCommand {
     }
 
     private func makeAttachments() throws -> [UNNotificationAttachment] {
-        try attach.map(attachment)
+        try attach.map { try attachment($0, typeHint: attachType) }
     }
 
-    private func attachment(_ path: String) throws -> UNNotificationAttachment {
+    private func attachment(_ path: String, typeHint: String?) throws -> UNNotificationAttachment {
         var options: [String: Any] = [:]
+        options[UNNotificationAttachmentOptionsTypeHintKey] = typeHint
         if noThumb { options[UNNotificationAttachmentOptionsThumbnailHiddenKey] = true }
         if let thumbTime { options[UNNotificationAttachmentOptionsThumbnailTimeKey] = thumbTime }
         if let clip, let rect = parseClip(clip) {
@@ -256,11 +269,12 @@ struct Send: AsyncParsableCommand {
 
     private func makeCategory() -> UNNotificationCategory? {
         let actions = makeActions()
-        let customized = hiddenText != nil || summary != nil || showHiddenTitle
+        let customized = hiddenText != nil || summary != nil || showHiddenTitle || showHiddenSubtitle
         guard !actions.isEmpty || waits || reportDismiss || customized else { return nil }
         var options: UNNotificationCategoryOptions = []
         if waits || reportDismiss { options.insert(.customDismissAction) }
         if showHiddenTitle { options.insert(.hiddenPreviewsShowTitle) }
+        if showHiddenSubtitle { options.insert(.hiddenPreviewsShowSubtitle) }
         // A category with the same spec reuses its ID, so repeat sends don't pile up categories.
         let parts = action.map { "\($0.id)=\($0.title)" } + actionOpt + actionIcon
             + [reply ?? "", "\(options.rawValue)", hiddenText ?? "", summary ?? ""]

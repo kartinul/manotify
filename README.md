@@ -15,7 +15,7 @@ choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
 
 it's a proper wrapper, not a toy. pretty much everything apple's native `UserNotifications` framework can do from swift, u can do from the terminal: interruption levels, relevance, badges, attachments (with clipping and thumbnail time), action buttons with icons and options, text replies, custom dismiss actions, hidden-preview placeholders, summary args, thread grouping, replacing by id, time and calendar triggers, repeats, and the delegate callbacks for clicks. all of it is one flag away, see [all the flags](#all-the-flags).
 
-checked against the **macOS 27.3 SDK** (Swift 6.4, Dec 2026); runs on macOS 13+. not wrapped yet: communication notifications (the Intents avatar style), critical alert sounds (they need an entitlement anyway), `setBadgeCount`, and attachment type hints.
+checked against the **macOS 27.3 SDK** (Swift 6.4, Dec 2026); runs on macOS 13+. everything's wrapped except what needs a paid apple dev account: critical alert sounds, communication notifications (the Intents avatar style), and push notifications (service extensions).
 
 ## Install
 
@@ -145,7 +145,8 @@ macos holds these, so they fire even if ur terminal is closed.
 ## Managing
 
 ```sh
-manotify list                 # pending + delivered (--pending, --delivered, -j)
+manotify list                 # pending + delivered (--pending, --delivered, -j shows when they fire or fired)
+manotify badge 3              # set the badge without a notification, 0 clears it (-n for a sender)
 manotify rm <id>              # or --all
 manotify status               # what macos thinks of manotify rn
 manotify settings             # opens System Settings > Notifications
@@ -180,7 +181,7 @@ manotify help send            # every single flag
 | `-j` | `--json` | json output |
 | `-D` | `--dry-run` | print, don't send |
 
-long only, cuz nobody's remembering a letter for these: `--weight` `--scale` `--style` `--palette` `--value` `--clip` `--thumb-time` `--no-thumb` `--relevance` `--badge` `--user-info` `--filter` `--action-opt` `--action-icon` `--report-dismiss` `--hidden-text` `--summary` `--show-hidden-title` `--activate` `--at` `--repeat` `--every`
+long only, cuz nobody's remembering a letter for these: `--weight` `--scale` `--style` `--palette` `--value` `--clip` `--thumb-time` `--no-thumb` `--relevance` `--badge` `--user-info` `--filter` `--action-opt` `--action-icon` `--report-dismiss` `--hidden-text` `--summary` `--show-hidden-title` `--show-hidden-subtitle` `--attach-type` `--activate` `--at` `--repeat` `--every`
 
 ## How it works
 
@@ -198,6 +199,7 @@ macos only lets **apps** send notifications, a bare cli binary gets rejected. so
 ## Limits
 
 - `time-sensitive` and `critical` need entitlements apple only gives paid dev accounts. manotify still sends them, just as normal notifications, and warns u.
+- same deal for critical alert sounds, communication notifications (avatars) and push notifications, so those aren't wrapped at all.
 - needs a logged in gui session, so no sending over ssh.
 - macos 13+.
 
