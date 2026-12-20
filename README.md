@@ -17,7 +17,7 @@ choice=$(manotify -t "ship it?" -A yes:Yes -A no:No -w)
 ```sh
 brew tap kartinul/tap
 brew trust --formula kartinul/tap/manotify
-brew install --HEAD manotify
+brew install manotify
 ```
 
 or build it urself (needs Xcode or the Command Line Tools):
