@@ -15,6 +15,8 @@ choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
 
 it's a proper wrapper, not a toy. pretty much everything apple's native `UserNotifications` framework can do from swift, u can do from the terminal: interruption levels, relevance, badges, attachments (with clipping and thumbnail time), action buttons with icons and options, text replies, custom dismiss actions, hidden-preview placeholders, summary args, thread grouping, replacing by id, time and calendar triggers, repeats, and the delegate callbacks for clicks. all of it is one flag away, see [all the flags](#all-the-flags).
 
+checked against the **macOS 27.3 SDK** (Swift 6.4, Dec 2026); runs on macOS 13+. not wrapped yet: communication notifications (the Intents avatar style), critical alert sounds (they need an entitlement anyway), `setBadgeCount`, and attachment type hints.
+
 ## Install
 
 ```sh
