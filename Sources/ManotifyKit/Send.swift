@@ -37,7 +37,20 @@ func parsePair(_ text: String) -> (id: String, value: String)? {
 }
 
 struct Send: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Send a notification (default command).")
+    static let configuration = CommandConfiguration(
+        abstract: "Send a notification (default command).",
+        discussion: """
+        With -w it prints one line, what the user did: the button id, the reply text, @CLICK, @DISMISS or @TIMEOUT. -j prints JSON instead.
+
+        Examples:
+          manotify "build done" -b "took 3m"
+          make test && manotify -n ci -sf checkmark -c green "tests passed"
+          manotify "deploy?" -A yes:Deploy -A no:Skip -w   # prints yes, no or @CLICK
+          manotify "commit message?" -r "type here" -w     # prints the reply
+          manotify -I build -s none "building" -b "40%"    # same -I replaces it
+          manotify "stand up" -d 30m
+        """
+    )
 
     @Argument(help: ArgumentHelp("Title, same as -t.", valueName: "title")) var text: String?
     @Option(name: .shortAndLong, help: "JSON file of these options, keyed by long name. Command-line flags win.", completion: .file(extensions: ["json"])) var file: String?
