@@ -11,6 +11,10 @@ manotify -n ci -sf hammer.fill -c orange -t "build done" -b "savecodex compiled 
 choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
 ```
 
+<img src="docs/ship.gif" width="700" alt="a script asks ship it?, you click Ship, it prints yes">
+
+it's a proper wrapper, not a toy. pretty much everything apple's native `UserNotifications` framework can do from swift, u can do from the terminal: interruption levels, relevance, badges, attachments (with clipping and thumbnail time), action buttons with icons and options, text replies, custom dismiss actions, hidden-preview placeholders, summary args, thread grouping, replacing by id, time and calendar triggers, repeats, and the delegate callbacks for clicks. all of it is one flag away, see [all the flags](#all-the-flags).
+
 ## Install
 
 ```sh
@@ -26,6 +30,8 @@ scripts/bundle.sh
 export PATH="$PWD/dist/manotify.app/Contents/MacOS:$PATH"   # put this in ur ~/.zshrc
 ```
 
+<img src="docs/allow.gif" width="600" alt="macos asking to allow notifications">
+
 first send asks for permission, click **Allow**. **don't ctrl-c while that prompt is up**, macos counts it as "Don't Allow" and there's no command to undo it. if it ever gets stuck off: `manotify settings` and flip it on.
 
 ## Ur own icon on the left (senders)
@@ -37,6 +43,8 @@ manotify -n ci -sf hammer.fill -c orange -t "build done"     # first time: creat
 manotify -n ci -t "deploy finished"                         # after that, just the name
 manotify -n ci -sf server.rack -c green -t "x"               # the icon only counts the first time; use `sender edit` to change it
 ```
+
+<img src="docs/build.gif" width="420" alt="build done notification with an orange hammer icon"> <img src="docs/deploy.gif" width="420" alt="deploy failed notification with a red flame icon">
 
 each new sender asks for permission once, then it's instant. reuse names instead of making a new one per message.
 
@@ -94,6 +102,8 @@ manotify -t "approve?" -A ok:OK -w -j                       # json: {"action": "
 | `2` | dismissed or timed out |
 | `1` | error |
 
+<img src="docs/reply.gif" width="600" alt="typing a reply into a notification and the script printing it">
+
 banners only show the first two buttons, macos rule not mine.
 
 ## Do stuff on click
@@ -113,6 +123,8 @@ manotify -t "step 1/3" -g build -I progress
 manotify -t "step 2/3" -g build -I progress   # same -I replaces the old one
 manotify -t "step 3/3" -g build -I progress
 ```
+
+<img src="docs/progress.gif" width="600" alt="one notification updating from 20% to 100%">
 
 `-g` stacks them together in notification center.
 
