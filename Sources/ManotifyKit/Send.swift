@@ -38,8 +38,10 @@ func parsePair(_ text: String) -> (id: String, value: String)? {
 
 struct Send: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Send a notification (default command).",
+        abstract: "Send a notification.",
         discussion: """
+        With -n, the icon flags (-sf, -c, -C, -i, ...) set that sender's left icon, and create the sender the first time. Without -n they add a thumbnail on the right.
+
         With -w it prints one line, what the user did: the button id, the reply text, @CLICK, @DISMISS or @TIMEOUT. -j prints JSON instead.
 
         Examples:

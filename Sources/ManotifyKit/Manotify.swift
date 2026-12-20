@@ -35,12 +35,14 @@ public func launch() -> Never {
 
 struct Manotify: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Send native macOS notifications.",
+        abstract: "Native macOS notifications from your terminal.",
         discussion: """
-        With -n, -sf, -c and -i set that sender's left icon, and create the sender the first time. Without -n they add a thumbnail on the right.
 
-        Exit codes: 0 ok, 1 error, 2 dismissed or timed out with -w, 64 bad usage.
-        Every command's help in one go: manotify --help-all
+          manotify "build done"           send one
+          manotify -n ci -sf hammer "hi"  with your own icon
+          manotify --help-all             every command and flag
+
+        Exit: 0 ok, 1 error, 2 dismissed (-w), 64 bad usage
         Docs: https://github.com/kartinul/manotify/wiki
         """,
         version: version,

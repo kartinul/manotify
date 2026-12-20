@@ -152,7 +152,7 @@ enum Senders {
 
 struct SenderCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "sender", abstract: "Manage senders, each with its own left icon.",
+        commandName: "sender", abstract: "Manage senders (left icons).",
         subcommands: [Add.self, Edit.self, Rm.self, Ls.self]
     )
 

@@ -21,7 +21,7 @@ struct SenderOption: ParsableArguments {
 }
 
 struct List: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "List pending and delivered notifications.")
+    static let configuration = CommandConfiguration(abstract: "List notifications.")
     @Flag(help: "Only scheduled notifications.") var pending = false
     @Flag(help: "Only delivered notifications.") var delivered = false
     @Flag(name: .shortAndLong, help: "Print JSON.") var json = false
@@ -68,7 +68,7 @@ struct Remove: AsyncParsableCommand {
 }
 
 struct Badge: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Set the app badge without sending a notification.")
+    static let configuration = CommandConfiguration(abstract: "Set the badge, no notification.")
     @Argument(help: "Badge number; 0 clears it.") var count: Int
     @OptionGroup var sender: SenderOption
 
@@ -85,7 +85,7 @@ struct Badge: AsyncParsableCommand {
 }
 
 struct Auth: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Ask for notification permission.")
+    static let configuration = CommandConfiguration(abstract: "Ask for permission.")
     @Flag(help: "Skip the prompt and deliver quietly to Notification Center.") var provisional = false
 
     func run() async throws {
@@ -94,7 +94,7 @@ struct Auth: AsyncParsableCommand {
 }
 
 struct Status: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Show this app's notification settings.", aliases: ["doctor"])
+    static let configuration = CommandConfiguration(abstract: "Show notification settings.", aliases: ["doctor"])
     @Flag(name: .shortAndLong, help: "Print JSON.") var json = false
     @OptionGroup var sender: SenderOption
 
@@ -141,7 +141,7 @@ struct Status: AsyncParsableCommand {
 }
 
 struct OpenSettings: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "settings", abstract: "Open System Settings > Notifications.")
+    static let configuration = CommandConfiguration(commandName: "settings", abstract: "Open the Notifications pane.")
 
     func run() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
