@@ -15,9 +15,9 @@ choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
 
 <img src="docs/ship.gif" width="700" alt="a script asks ship it?, you click Ship, it prints yes">
 
-it's a proper wrapper, not a toy. pretty much everything apple's native `UserNotifications` framework can do from swift, u can do from the terminal: interruption levels, relevance, badges, attachments (with clipping and thumbnail time), action buttons with icons and options, text replies, custom dismiss actions, hidden-preview placeholders, summary args, thread grouping, replacing by id, time and calendar triggers, repeats, and the delegate callbacks for clicks. all of it is one flag away, see [all the flags](#all-the-flags).
+it's a proper wrapper, not a toy. pretty much everything apple's native `UserNotifications` framework can do from swift, u can do from the terminal: interruption levels, relevance, badges, attachments (with clipping and thumbnail time), action buttons with icons and options, text replies, custom dismiss actions, hidden-preview options, thread grouping, replacing by id, time and calendar triggers, repeats, and the delegate callbacks for clicks. all of it is one flag away, see [all the flags](#all-the-flags).
 
-checked against the **macOS 27.3 SDK** (Swift 6.4, Dec 2026); runs on macOS 13+. everything's wrapped except what needs a paid apple dev account: critical alert sounds, communication notifications (the Intents avatar style), and push notifications (service extensions).
+checked against the **macOS 27.3 SDK** (Swift 6.4, Dec 2026); runs on macOS 13+. everything's wrapped except what needs a paid apple dev account: critical alert sounds, communication notifications (the Intents avatar style), and push notifications (service extensions). iOS-only bits (group summary text, hidden-preview placeholder) are left out since macOS never shows them.
 
 ## Install
 
@@ -184,7 +184,7 @@ manotify help send            # every single flag
 | `-j` | `--json` | json output |
 | `-D` | `--dry-run` | print, don't send |
 
-long only, cuz nobody's remembering a letter for these: `--weight` `--scale` `--style` `--palette` `--value` `--clip` `--thumb-time` `--no-thumb` `--relevance` `--badge` `--user-info` `--filter` `--action-opt` `--action-icon` `--report-dismiss` `--hidden-text` `--summary` `--show-hidden-title` `--show-hidden-subtitle` `--attach-type` `--activate` `--at` `--repeat` `--every`
+long only, cuz nobody's remembering a letter for these: `--weight` `--scale` `--style` `--palette` `--value` `--clip` `--thumb-time` `--no-thumb` `--relevance` `--badge` `--user-info` `--filter` `--action-opt` `--action-icon` `--report-dismiss` `--show-hidden-title` `--show-hidden-subtitle` `--attach-type` `--activate` `--at` `--repeat` `--every`
 
 ## How it works
 

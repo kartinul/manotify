@@ -65,8 +65,6 @@ struct Send: AsyncParsableCommand {
     @Option(help: "Action icon as id:symbol.") var actionIcon: [String] = []
     @Option(name: .shortAndLong, help: "Add a text reply button with this placeholder.") var reply: String?
     @Flag(help: "Report explicit dismissals.") var reportDismiss = false
-    @Option(help: "Hidden preview text.") var hiddenText: String?
-    @Option(help: "Group summary format, such as '%u new'.") var summary: String?
     @Flag(help: "Show the title when previews are hidden.") var showHiddenTitle = false
     @Flag(help: "Show the subtitle when previews are hidden.") var showHiddenSubtitle = false
 
@@ -269,18 +267,16 @@ struct Send: AsyncParsableCommand {
 
     private func makeCategory() -> UNNotificationCategory? {
         let actions = makeActions()
-        let customized = hiddenText != nil || summary != nil || showHiddenTitle || showHiddenSubtitle
-        guard !actions.isEmpty || waits || reportDismiss || customized else { return nil }
+        guard !actions.isEmpty || waits || reportDismiss || showHiddenTitle || showHiddenSubtitle else { return nil }
         var options: UNNotificationCategoryOptions = []
         if waits || reportDismiss { options.insert(.customDismissAction) }
         if showHiddenTitle { options.insert(.hiddenPreviewsShowTitle) }
         if showHiddenSubtitle { options.insert(.hiddenPreviewsShowSubtitle) }
         // A category with the same spec reuses its ID, so repeat sends don't pile up categories.
         let parts = action.map { "\($0.id)=\($0.title)" } + actionOpt + actionIcon
-            + [reply ?? "", "\(options.rawValue)", hiddenText ?? "", summary ?? ""]
+            + [reply ?? "", "\(options.rawValue)"]
         return UNNotificationCategory(
-            identifier: "manotify." + parts.joined(separator: "|"), actions: actions, intentIdentifiers: [],
-            hiddenPreviewsBodyPlaceholder: hiddenText ?? "", categorySummaryFormat: summary, options: options
+            identifier: "manotify." + parts.joined(separator: "|"), actions: actions, intentIdentifiers: [], options: options
         )
     }
 
