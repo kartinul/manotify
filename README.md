@@ -2,14 +2,13 @@
 
 <img src="Resources/AppIcon-preview.png" width="96" alt="manotify icon">
 
-native macos notifications.... from ur terminal.... with everything swift has to offer.
+native macos notifications.... from ur terminal.... that look like they came from ur own app.
 
-sf symbols, colors, custom images, buttons, text replies, grouping, scheduling, and `--wait` so ur scripts can actually ask you stuff. no electron, no osascript, no "Script Editor wants to send notifications" ahh popups. pure swift, ~20ms a send.
+pick an icon and a name once, and every notification shows it on the left, like a real app would. plus buttons, text replies, scheduling, and `--wait` so ur scripts can actually ask u stuff. no electron, no osascript, no "Script Editor wants to send notifications" ahh popups. ~20ms a send.
 
 ```sh
-manotify "build done"
-manotify -t "deploy failed" -b "main is red again" -sf xmark.octagon.fill -c red
-choice=$(manotify -t "ship it?" -A yes:Yes -A no:No -w)
+manotify -n ci -sf hammer.fill -c orange -t "build done" -b "savecodex compiled in 3.2s"
+choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
 ```
 
 ## Install
@@ -29,6 +28,25 @@ export PATH="$PWD/dist/manotify.app/Contents/MacOS:$PATH"   # put this in ur ~/.
 
 first send asks for permission, click **Allow**. **don't ctrl-c while that prompt is up**, macos counts it as "Don't Allow" and there's no command to undo it. if it ever gets stuck off: `manotify settings` and flip it on.
 
+## Ur own icon on the left (senders)
+
+the icon on the left of a notification is always the sending app's icon. macos doesn't let apps change it per notification (i tried the private api too, it gets ignored). so manotify builds a tiny app for each icon u want. those are senders.
+
+```sh
+manotify -n ci -sf hammer.fill -c orange -t "build done"     # first time: creates the "ci" sender
+manotify -n ci -t "deploy finished"                         # after that, just the name
+manotify -n ci -sf server.rack -c green -t "x"               # the icon only counts the first time; use `sender edit` to change it
+```
+
+each new sender asks for permission once, then it's instant. reuse names instead of making a new one per message.
+
+```sh
+manotify sender add ci -sf hammer.fill -c orange --display-name "CI Bot"   # or make it up front, with a display name
+manotify sender edit ci -sf server.rack -c green
+manotify sender list
+manotify sender rm ci     # macos might keep its row in System Settings, nothing i can do about that
+```
+
 ## The basics
 
 ```sh
@@ -39,7 +57,9 @@ manotify -t "shh" -s none -l passive            # silent, goes straight to notif
 make 2>&1 | tail -1 | manotify -t make           # piped stdin becomes the body
 ```
 
-## Make it look good
+## Thumbnail on the right
+
+without `-n`, `-sf` and `-i` put a picture on the **right** of the notification instead.
 
 ```sh
 manotify -t "hot" -sf flame.fill -c red
@@ -58,19 +78,6 @@ colors take whatever u throw at it:
 | rgb | `255,0,0` `'(255,0,0)'` `'rgb(255,0,0)'` |
 
 quote the `#` and `()` ones, ur shell eats them otherwise.
-
-## Custom left icon (senders)
-
-`-sf` and `-i` put the image as a thumbnail on the **right**. the icon on the **left** is always the sending app's icon, macos doesn't let apps change it per notification (i tried the private api too, it gets ignored).
-
-so manotify builds tiny apps with ur icon instead:
-
-```sh
-manotify sender add ci -sf server.rack -c green --display-name "CI Bot"
-manotify -n ci -t "deploy finished"
-```
-
-each sender asks for permission once, then it's instant. `sender list`, `sender edit`, `sender rm` do what they sound like. `sender rm` deletes the app but macos might keep its row in System Settings, nothing i can do about that.
 
 ## Buttons, replies, waiting
 

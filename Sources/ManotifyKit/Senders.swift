@@ -1,3 +1,4 @@
+import AppKit
 import ArgumentParser
 import Foundation
 import UserNotifications
@@ -52,6 +53,14 @@ enum Senders {
         try sign(app)
     }
 
+    /// A just-created sender is rejected until LaunchServices knows it.
+    static func waitUntilRegistered(_ name: String) {
+        for _ in 0..<30 where NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID(name)) == nil {
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        Thread.sleep(forTimeInterval: 1)
+    }
+
     static func edit(_ name: String, displayName: String?, icon: IconOptions?) throws {
         let app = bundle(name)
         if let displayName { try writeInfo(app, id: bundleID(name), displayName: displayName) }
@@ -71,7 +80,7 @@ enum Senders {
         let app = bundle(name)
         guard let data = try? Data(contentsOf: infoPlist(app)),
               let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
-            throw Failure("no sender named \(name); create it with `manotify sender add \(name) -sf bell.fill`")
+            throw Failure("no sender named \(name); create it with `manotify -n \(name) -sf bell.fill -t hi`")
         }
         if info["CFBundleVersion"] as? String != version && Bundle.main.bundleIdentifier != bundleID(name) {
             try writeInfo(app, id: bundleID(name), displayName: info["CFBundleName"] as? String ?? name)

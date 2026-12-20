@@ -1,7 +1,7 @@
 import AppKit
 import ArgumentParser
 
-let version = "1.0.0"
+let version = "1.1.0"
 
 struct Failure: LocalizedError {
     let errorDescription: String?
@@ -31,7 +31,7 @@ public func launch() -> Never {
 struct Manotify: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         abstract: "Send native macOS notifications.",
-        discussion: "-sf, -c and -i add a thumbnail on the right. The left icon is the sending app's icon: create one with `sender add` and send with -n.",
+        discussion: "With -n, -sf, -c and -i set that sender's left icon, and create the sender the first time. Without -n they add a thumbnail on the right.",
         version: version,
         subcommands: [Send.self, List.self, Remove.self, SenderCommand.self, Auth.self, Status.self, OpenSettings.self],
         defaultSubcommand: Send.self

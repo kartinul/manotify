@@ -37,7 +37,7 @@ struct Send: AsyncParsableCommand {
     @Option(name: .shortAndLong, help: "Title.") var title: String?
     @Option(name: [.customShort("u"), .long], help: "Subtitle.") var subtitle: String?
     @Option(name: .shortAndLong, help: "Body, or - for stdin. Piped stdin is read automatically.") var body: String?
-    @OptionGroup(title: "Thumbnail") var icon: IconOptions
+    @OptionGroup(title: "Icon") var icon: IconOptions
     @Option(name: [.customShort("a"), .long], help: "Extra audio, image or movie attachment, repeatable.", completion: .file()) var attach: [String] = []
     @Option(help: "Crop the thumbnail: x,y,w,h from 0 to 1.") var clip: String?
     @Option(help: "Thumbnail frame number or movie seconds.") var thumbTime: Double?
@@ -47,7 +47,7 @@ struct Send: AsyncParsableCommand {
     @Option(name: .shortAndLong, help: "Group notifications into a stack.") var group: String?
     @Option(name: [.customShort("I"), .long], help: "ID; reusing one replaces that notification and alerts again.") var id: String?
     @Option(name: .shortAndLong, help: "Level: passive, active, time-sensitive, critical.") var level: Level?
-    @Option(name: [.customShort("n"), .long], help: "Send from this sender, which sets the left icon.") var sender: String?
+    @Option(name: [.customShort("n"), .long], help: "Send from this sender (left icon). With -sf or -i, creates it if missing.") var sender: String?
     @Option(help: "Sort order in the stack, 0 to 1.") var relevance: Double?
     @Option(help: "App badge number.") var badge: Int?
     @Option(help: "JSON stored on the notification and returned by --json.") var userInfo: String?
@@ -122,6 +122,11 @@ struct Send: AsyncParsableCommand {
         if dryRun { return printDryRun(content, identifier) }
 
         if let sender {
+            let hasIcon = icon.symbol != nil || icon.image != nil
+            if !Senders.exists(sender) && hasIcon {
+                try Senders.create(sender, displayName: nil, icon: icon)
+                Senders.waitUntilRegistered(sender)
+            }
             let bundle = try Senders.ensureCurrent(sender)
             if Bundle.main.bundleIdentifier != Senders.bundleID(sender) { try Senders.handOff(to: bundle) }
         }
@@ -130,7 +135,7 @@ struct Send: AsyncParsableCommand {
         try await ensureAuthorized(center)
         await warnIfLevelUnavailable(center)
         content.attachments = try makeAttachments()
-        if icon.symbol != nil || icon.image != nil {
+        if sender == nil, icon.symbol != nil || icon.image != nil {
             content.attachments.insert(try attachment(icon.symbol != nil ? icon.cachedThumbnail().path : icon.image!), at: 0)
         }
         if let category = makeCategory() {
