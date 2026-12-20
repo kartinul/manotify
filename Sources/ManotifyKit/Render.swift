@@ -38,14 +38,14 @@ enum SymbolStyle: String, CaseIterable, ExpressibleByArgument {
 }
 
 struct IconOptions: ParsableArguments {
-    @Option(name: [.customLong("sf", withSingleDash: true), .customLong("symbol")], help: "SF Symbol name.")
+    @Option(name: [.customLong("sf", withSingleDash: true), .customLong("symbol")], help: ArgumentHelp("SF Symbol name.", valueName: "symbol"))
     var symbol: String?
 
     @Option(name: [.short, .long], help: "Symbol color: white, ffffff, '#ffffff', 255,0,0 or '(255,0,0)'.")
     var color = RGBA(red: 1, green: 1, blue: 1)
 
-    @Option(name: [.customShort("C"), .long], help: "Background color. Defaults to near black.")
-    var background = RGBA(red: 0.11, green: 0.11, blue: 0.12)
+    @Option(name: [.customShort("C"), .long], help: "Background color.")
+    var background = RGBA(argument: "near-black")!
 
     @Option(help: "Symbol weight: ultralight to black.")
     var weight = SymbolWeight.regular

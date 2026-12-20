@@ -6,6 +6,8 @@ native macos notifications.... from ur terminal.... that look like they came fro
 
 pick an icon and a name once, and every notification shows it on the left, like a real app would. plus buttons, text replies, scheduling, and `--wait` so ur scripts can actually ask u stuff. no electron, no osascript, no "Script Editor wants to send notifications" ahh popups. ~20ms a send.
 
+full docs: [the wiki](https://github.com/kartinul/manotify/wiki).
+
 ```sh
 manotify -n ci -sf hammer.fill -c orange -t "build done" -b "savecodex compiled in 3.2s"
 choice=$(manotify -n ci -t "ship it?" -A yes:Yes -A no:No -w)
@@ -103,6 +105,7 @@ manotify -t "approve?" -A ok:OK -w -j                       # json: {"action": "
 | `0` | clicked or pressed a button |
 | `2` | dismissed or timed out |
 | `1` | error |
+| `64` | bad usage |
 
 <img src="docs/reply.gif" width="600" alt="typing a reply into a notification and the script printing it">
 

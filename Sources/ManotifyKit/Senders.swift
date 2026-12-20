@@ -1,5 +1,6 @@
 import AppKit
 import ArgumentParser
+import CryptoKit
 import Foundation
 import UserNotifications
 
@@ -65,6 +66,7 @@ enum Senders {
         let app = bundle(name)
         if let displayName { try writeInfo(app, id: bundleID(name), displayName: displayName) }
         if let icon { try writeIcon(app, icon) }
+        try installExecutable(app)
         try sign(app)
     }
 
@@ -82,7 +84,7 @@ enum Senders {
               let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
             throw Failure("no sender named \(name); create it with `manotify -n \(name) -sf bell.fill -t hi`")
         }
-        if info["CFBundleVersion"] as? String != version && Bundle.main.bundleIdentifier != bundleID(name) {
+        if info["ManotifyBuild"] as? String != build && Bundle.main.bundleIdentifier != bundleID(name) {
             try writeInfo(app, id: bundleID(name), displayName: info["CFBundleName"] as? String ?? name)
             try installExecutable(app)
             try sign(app)
@@ -103,12 +105,17 @@ enum Senders {
         throw Failure("cannot start sender at \(path)")
     }
 
+    private static var build: String? {
+        guard let path = Bundle.main.executablePath, let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else { return nil }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
     private static func writeInfo(_ app: URL, id: String, displayName: String) throws {
         let info: [String: Any] = [
             "CFBundleIdentifier": id, "CFBundleExecutable": "manotify", "CFBundlePackageType": "APPL",
             "CFBundleName": displayName, "CFBundleDisplayName": displayName, "CFBundleVersion": version,
             "CFBundleShortVersionString": version, "CFBundleIconFile": "AppIcon",
-            "LSMinimumSystemVersion": "13.0", "LSUIElement": true,
+            "LSMinimumSystemVersion": "13.0", "LSUIElement": true, "ManotifyBuild": build ?? "",
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
         try data.write(to: infoPlist(app), options: .atomic)
@@ -178,13 +185,16 @@ struct SenderCommand: ParsableCommand {
     }
 
     struct Rm: ParsableCommand {
-        static let configuration = CommandConfiguration(abstract: "Delete a sender.")
-        @Argument var name: String
+        static let configuration = CommandConfiguration(abstract: "Delete senders.")
+        @Argument var names: [String]
+
+        func validate() throws {
+            try names.forEach(validateSenderName)
+        }
 
         func run() throws {
-            try validateSenderName(name)
-            guard Senders.exists(name) else { throw Failure("no sender named \(name)") }
-            try Senders.remove(name)
+            if let missing = names.first(where: { !Senders.exists($0) }) { throw Failure("no sender named \(missing)") }
+            try names.forEach(Senders.remove)
             warn("macOS has no API to remove its row in System Settings > Notifications, so one may remain")
         }
     }

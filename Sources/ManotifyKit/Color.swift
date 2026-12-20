@@ -6,7 +6,7 @@ struct RGBA: Equatable, ExpressibleByArgument {
     var alpha = 1.0
 
     private static let names = [
-        "white": "ffffff", "black": "000000", "clear": "00000000", "red": "ff3b30", "orange": "ff9500",
+        "white": "ffffff", "black": "000000", "near-black": "1c1c1e", "clear": "00000000", "red": "ff3b30", "orange": "ff9500",
         "yellow": "ffcc00", "green": "34c759", "mint": "00c7be", "teal": "30b0c7", "cyan": "32ade6",
         "blue": "007aff", "indigo": "5856d6", "purple": "af52de", "pink": "ff2d55", "brown": "a2845e", "gray": "8e8e93",
     ]
@@ -44,4 +44,13 @@ struct RGBA: Equatable, ExpressibleByArgument {
 
     var ns: NSColor { NSColor(srgbRed: red, green: green, blue: blue, alpha: alpha) }
     var key: String { "\(red),\(green),\(blue),\(alpha)" }
+
+    var hex: String {
+        let channels = [red, green, blue] + (alpha < 1 ? [alpha] : [])
+        return channels.map { String(format: "%02x", Int(($0 * 255).rounded())) }.joined()
+    }
+
+    var defaultValueDescription: String {
+        Self.names.first { RGBA(argument: $0.key) == self }?.key ?? hex
+    }
 }

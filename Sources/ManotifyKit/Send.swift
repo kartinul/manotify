@@ -39,10 +39,10 @@ func parsePair(_ text: String) -> (id: String, value: String)? {
 struct Send: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Send a notification (default command).")
 
-    @Argument(help: "Title, same as -t.") var text: String?
-    @Option(name: .shortAndLong, help: "Title.") var title: String?
-    @Option(name: [.customShort("u"), .long], help: "Subtitle.") var subtitle: String?
-    @Option(name: .shortAndLong, help: "Body, or - for stdin. Piped stdin is read automatically.") var body: String?
+    @Argument(help: ArgumentHelp("Title, same as -t.", valueName: "title")) var text: String?
+    @Option(name: .shortAndLong, parsing: .unconditional, help: "Title.") var title: String?
+    @Option(name: [.customShort("u"), .long], parsing: .unconditional, help: "Subtitle.") var subtitle: String?
+    @Option(name: .shortAndLong, parsing: .unconditional, help: "Body, or - for stdin. Piped stdin is read automatically.") var body: String?
     @OptionGroup(title: "Icon") var icon: IconOptions
     @Option(name: [.customShort("a"), .long], help: "Extra audio, image or movie attachment, repeatable.", completion: .file()) var attach: [String] = []
     @Option(help: "Crop the thumbnail: x,y,w,h from 0 to 1.") var clip: String?
@@ -171,8 +171,8 @@ struct Send: AsyncParsableCommand {
         content.title = text ?? title ?? ""
         content.subtitle = subtitle ?? ""
         content.body = try resolveBody()
-        guard !(content.title + content.subtitle + content.body).isEmpty else {
-            throw ValidationError("nothing to send; give a title or body")
+        guard !(content.title + content.body).isEmpty else {
+            throw ValidationError("nothing to send; give a title or body, macOS drops a subtitle alone")
         }
         content.sound = try resolveSound()
         content.threadIdentifier = group ?? ""

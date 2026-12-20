@@ -8,13 +8,27 @@ private func describe(_ content: UNNotificationContent, id: String, date: Date?)
     return item
 }
 
+struct SenderOption: ParsableArguments {
+    @Option(name: [.customShort("n"), .long], help: "Act as this sender.") var sender: String?
+
+    func validate() throws {
+        if let sender { try validateSenderName(sender) }
+    }
+
+    func become() throws {
+        if let sender { try Senders.become(sender) }
+    }
+}
+
 struct List: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "List pending and delivered notifications.")
     @Flag(help: "Only scheduled notifications.") var pending = false
     @Flag(help: "Only delivered notifications.") var delivered = false
     @Flag(name: .shortAndLong, help: "Print JSON.") var json = false
+    @OptionGroup var sender: SenderOption
 
     func run() async throws {
+        try sender.become()
         let center = try notificationCenter()
         let both = pending == delivered
         let waiting = pending || both ? await center.pendingNotificationRequests().map { describe($0.content, id: $0.identifier, date: ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()) } : []
@@ -32,19 +46,23 @@ struct Remove: AsyncParsableCommand {
     @Flag(help: "Only scheduled notifications.") var pending = false
     @Flag(help: "Only delivered notifications.") var delivered = false
     @Flag(help: "Remove everything in scope.") var all = false
+    @OptionGroup var sender: SenderOption
 
     func validate() throws {
         if ids.isEmpty == !all { throw ValidationError("give IDs or --all") }
     }
 
-    func run() throws {
+    func run() async throws {
+        try sender.become()
         let center = try notificationCenter()
         let both = pending == delivered
         if pending || both {
             all ? center.removeAllPendingNotificationRequests() : center.removePendingNotificationRequests(withIdentifiers: ids)
+            _ = await center.pendingNotificationRequests()
         }
         if delivered || both {
             all ? center.removeAllDeliveredNotifications() : center.removeDeliveredNotifications(withIdentifiers: ids)
+            _ = await center.deliveredNotifications()
         }
     }
 }
@@ -52,15 +70,14 @@ struct Remove: AsyncParsableCommand {
 struct Badge: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Set the app badge without sending a notification.")
     @Argument(help: "Badge number; 0 clears it.") var count: Int
-    @Option(name: [.customShort("n"), .long], help: "Badge this sender instead.") var sender: String?
+    @OptionGroup var sender: SenderOption
 
     func validate() throws {
         if count < 0 { throw ValidationError("the badge must be 0 or more") }
-        if let sender { try validateSenderName(sender) }
     }
 
     func run() async throws {
-        if let sender { try Senders.become(sender) }
+        try sender.become()
         let center = try notificationCenter()
         try await ensureAuthorized(center)
         try await center.setBadgeCount(count)
@@ -79,6 +96,7 @@ struct Auth: AsyncParsableCommand {
 struct Status: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Show this app's notification settings.", aliases: ["doctor"])
     @Flag(name: .shortAndLong, help: "Print JSON.") var json = false
+    @OptionGroup var sender: SenderOption
 
     private func name(_ setting: UNNotificationSetting) -> String {
         switch setting {
@@ -89,6 +107,7 @@ struct Status: AsyncParsableCommand {
     }
 
     func run() async throws {
+        try sender.become()
         let center = try notificationCenter()
         let settings = await center.notificationSettings()
         let authorization = switch settings.authorizationStatus {
