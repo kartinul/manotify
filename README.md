@@ -177,6 +177,7 @@ manotify status               # what macos thinks of manotify rn
 manotify settings             # opens System Settings > Notifications
 manotify -t x -sf bell -D     # dry run, prints the request, sends nothing
 manotify help send            # every single flag
+manotify --help-all           # every command's help at once (handy for agents)
 ```
 
 ## All the flags

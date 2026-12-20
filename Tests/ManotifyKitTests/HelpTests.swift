@@ -15,4 +15,13 @@ final class HelpTests: XCTestCase {
         XCTAssertTrue(send.contains("(default: near-black)"))
         XCTAssertTrue(Manotify.helpMessage().contains("64 bad usage"))
     }
+
+    func testHelpAllPrintsEveryCommand() {
+        let all = helpAll(columns: 80)
+        let commands = ["manotify", "manotify send", "manotify list", "manotify remove", "manotify badge", "manotify sender", "manotify sender add", "manotify sender edit", "manotify sender rm", "manotify sender list", "manotify auth", "manotify status", "manotify settings"]
+        for command in commands { XCTAssertTrue(all.contains("=== \(command) ==="), command) }
+        XCTAssertEqual(all.components(separatedBy: "USAGE:").count - 1, commands.count)
+        XCTAssertTrue(all.contains(Manotify.helpMessage(for: SenderCommand.Add.self, columns: 80).trimmingCharacters(in: .whitespacesAndNewlines)))
+        XCTAssertTrue(Manotify.helpMessage().contains("manotify --help-all"))
+    }
 }
