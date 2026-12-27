@@ -3,7 +3,10 @@
 export LC_ALL=en_US.UTF-8
 command -v manotify >/dev/null && command -v jq >/dev/null || exit 0
 input=$(cat)
-get() { jq -r "$1" <<<"$input"; }
+# Banners are plain text, so drop the markdown. Never use it on a command.
+plain='def plain: gsub("```\\w*\n"; "") | gsub("\\*\\*(?<t>[^*\\s][^*]*)\\*\\*"; .t) | gsub("`"; "")
+  | gsub("(^|\n)#+ "; "\n") | gsub("\\[(?<t>[^\\]]+)\\]\\([^)\\s]+\\)"; .t) | gsub("\\s+"; " ") | sub("^ "; "");'
+get() { jq -r "$plain $1" <<<"$input"; }
 
 # One file per open banner, so answering in the terminal can take the banner down.
 session=$(get '.session_id // "none"')
@@ -75,7 +78,7 @@ permission() {
 }
 
 plan() {
-  ask --title="Claude has a plan" --body="$(get '.tool_input.plan // "" | gsub("\\s+"; " ") | .[:200]')" \
+  ask --title="Claude has a plan" --body="$(get '.tool_input.plan // "" | plain | .[:200]')" \
     -A _allow:Approve -A _deny:"Keep planning" -r "change the plan" -T 580 || exit 0
   case "$answer" in
     _allow) allow '{updatedInput: .tool_input}' ;;
@@ -92,7 +95,7 @@ questions() {
   for ((i = 0; i < count; i++)); do
     buttons=() j=0
     while IFS= read -r label; do buttons+=(-A "_$((j++)):$label"); done < <(get ".tool_input.questions[$i].options[].label")
-    ask --title="Claude's asking" --body="$(get ".tool_input.questions[$i].question")" "${buttons[@]}" -r "something else" -T 280 || exit 0
+    ask --title="Claude's asking" --body="$(get ".tool_input.questions[$i].question | plain")" "${buttons[@]}" -r "something else" -T 280 || exit 0
     [[ "$answer" =~ ^_[0-9]+$ ]] && answer=$(get ".tool_input.questions[$i].options[${answer#_}].label")
     answers=$(jq -c --arg q "$(get ".tool_input.questions[$i].question")" --arg a "$answer" '. + {($q): $a}' <<<"$answers")
   done
@@ -118,11 +121,11 @@ case "$(get .hook_event_name)" in
     close_all
     terminal_in_front && exit 0
     [[ $(get 'any(.background_tasks[]?; .type == "subagent")') == true ]] && exit 0
-    ask --title="Claude's done" --body="$(get '.last_assistant_message // "" | gsub("\\s+"; " ") | .[:180]')" -r "tell Claude what's next" -T 120 || exit 0
+    ask --title="Claude's done" --body="$(get '.last_assistant_message // "" | plain | .[:180]')" -r "tell Claude what's next" -T 120 || exit 0
     printf 'The user replied from a notification: %s\n' "$answer" >&2
     exit 2 ;;
   StopFailure)
-    terminal_in_front || send --title="Claude hit an error" --body="$(get '.last_assistant_message // .error')" ;;
+    terminal_in_front || send --title="Claude hit an error" --body="$(get '.last_assistant_message // .error | plain')" ;;
   Notification)
     terminal_in_front || send --title="$(get '.title // "Claude Code"')" --body="$(get .message)" ;;
 esac
