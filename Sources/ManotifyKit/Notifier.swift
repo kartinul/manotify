@@ -29,8 +29,21 @@ final class NotificationEvents: NSObject, UNUserNotificationCenterDelegate {
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
             performClick(response.notification.request.content.userInfo)
         }
+        Mailbox.deliver(Reply(response), to: response.notification.request.identifier)
         completion()
         onResponse?(response)
+    }
+}
+
+private extension Reply {
+    init(_ response: UNNotificationResponse) {
+        switch response.actionIdentifier {
+        case UNNotificationDismissActionIdentifier: action = "@DISMISS"
+        case UNNotificationDefaultActionIdentifier: action = "@CLICK"
+        default: action = response.actionIdentifier
+        }
+        text = (response as? UNTextInputNotificationResponse)?.userText
+        data = response.notification.request.content.userInfo[UserInfoKey.data] as? String
     }
 }
 

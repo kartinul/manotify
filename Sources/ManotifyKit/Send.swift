@@ -162,12 +162,10 @@ struct Send: AsyncParsableCommand {
             _ = await center.notificationCategories()
         }
 
+        if waits { try Mailbox.open(identifier) }
         try await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: makeTrigger()))
         if json && !waits { printJSON(["id": identifier]) }
-        if waits {
-            await MainActor.run { watch(center, identifier) }
-            try await Task.sleep(nanoseconds: .max)
-        }
+        if waits { try await wait(center, identifier) }
     }
 
     private func makeContent() throws -> UNMutableNotificationContent {
@@ -289,35 +287,30 @@ struct Send: AsyncParsableCommand {
         }
     }
 
-    private func watch(_ center: UNUserNotificationCenter, _ identifier: String) {
-        NotificationEvents.shared.onResponse = { response in
-            guard response.notification.request.identifier == identifier else { return }
-            let action = response.actionIdentifier
-            let dismissed = action == UNNotificationDismissActionIdentifier
-            let name = dismissed ? "@DISMISS" : action == UNNotificationDefaultActionIdentifier ? "@CLICK" : action
-            let info = response.notification.request.content.userInfo
-            finish(name, reply: (response as? UNTextInputNotificationResponse)?.userText,
-                   data: info[UserInfoKey.data] as? String, identifier: identifier, code: dismissed ? 2 : 0)
-        }
-        if let timeout {
-            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) {
+    private func wait(_ center: UNUserNotificationCenter, _ identifier: String) async throws {
+        let deadline = timeout.map { Date().addingTimeInterval($0) }
+        while true {
+            if let reply = Mailbox.take(identifier) { finish(reply, identifier) }
+            if let deadline, Date() >= deadline {
                 center.removeDeliveredNotifications(withIdentifiers: [identifier])
                 center.removePendingNotificationRequests(withIdentifiers: [identifier])
-                finish("@TIMEOUT", reply: nil, data: userInfo, identifier: identifier, code: 2)
+                Mailbox.close(identifier)
+                finish(Reply(action: "@TIMEOUT", data: userInfo), identifier)
             }
+            try await Task.sleep(nanoseconds: 100_000_000)
         }
     }
 
-    private func finish(_ action: String, reply: String?, data: String?, identifier: String, code: Int32) -> Never {
+    private func finish(_ reply: Reply, _ identifier: String) -> Never {
         if json {
-            var output = ["id": identifier, "action": action]
-            output["reply"] = reply
-            output["userInfo"] = data
+            var output = ["id": identifier, "action": reply.action]
+            output["reply"] = reply.text
+            output["userInfo"] = reply.data
             printJSON(output)
         } else {
-            print(reply ?? action)
+            print(reply.text ?? reply.action)
         }
-        Darwin.exit(code)
+        Darwin.exit(["@DISMISS", "@TIMEOUT"].contains(reply.action) ? 2 : 0)
     }
 
     private func printDryRun(_ content: UNNotificationContent, _ identifier: String) {
