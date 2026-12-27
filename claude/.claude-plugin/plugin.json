@@ -1,0 +1,7 @@
+{
+  "name": "manotify",
+  "description": "Answer Claude Code from a native macOS notification: permissions, questions, plans, and what to do next",
+  "author": { "name": "kartinul" },
+  "homepage": "https://github.com/kartinul/manotify",
+  "license": "MIT"
+}

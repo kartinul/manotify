@@ -1,0 +1,11 @@
+{
+  "name": "manotify",
+  "owner": { "name": "kartinul" },
+  "plugins": [
+    {
+      "name": "manotify",
+      "source": "./claude",
+      "description": "Answer Claude Code from a native macOS notification: permissions, questions, plans, and what to do next"
+    }
+  ]
+}
