@@ -32,8 +32,13 @@ enum Senders {
         fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("manotify/senders")
     }
 
-    static func bundle(_ name: String) -> URL { directory.appendingPathComponent("\(name).app") }
-    static func bundleID(_ name: String) -> String { "io.github.kartinul.manotify.sender.\(name)" }
+    /// Disks ignore case but bundle IDs don't, so `-n CI` has to mean the existing `ci`.
+    static func existingName(_ name: String, in names: [String] = names()) -> String {
+        names.first { $0.caseInsensitiveCompare(name) == .orderedSame } ?? name
+    }
+
+    static func bundle(_ name: String) -> URL { directory.appendingPathComponent("\(existingName(name)).app") }
+    static func bundleID(_ name: String) -> String { "io.github.kartinul.manotify.sender.\(existingName(name))" }
     private static func infoPlist(_ bundle: URL) -> URL { bundle.appendingPathComponent("Contents/Info.plist") }
     private static func executable(_ bundle: URL) -> URL { bundle.appendingPathComponent("Contents/MacOS/manotify") }
 
