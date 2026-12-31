@@ -2,7 +2,7 @@
 
 <img src="Resources/AppIcon-preview.png" width="96" alt="manotify icon">
 
-native macos notifications.... from ur terminal.... that look like they came from ur own app.
+send native macos notifications from the terminal / command line.... that look like they came from ur own app.
 
 - buttons and typed replies come back on stdout, so scripts (and claude code) can ask u stuff
 - no electron, no "Script Editor wants to send notifications" ahh popups. ~20ms a send, macos 13+
@@ -49,7 +49,35 @@ manotify -n claude-code -sf sparkle -c '#D97757' "claude code is hooked up"
 - **done**: claude's last message and a reply box. type the next thing and it keeps going.
 - just a ping, nothing to answer: api errors, usage limits, background agents, mcp forms.
 
-the terminal prompt stays open too, answer wherever. if u answer there the banner goes away. it stays quiet while a terminal is in front (Terminal, iTerm2, Ghostty, VS Code, Cursor, Warp), so it only pings when u actually walked off. no banner while screen recording? that's macos, see [troubleshooting](https://github.com/kartinul/manotify/wiki/Guide-Troubleshooting).
+the terminal prompt stays open too, answer wherever. if u answer there the banner goes away. it stays quiet while a terminal is in front (Terminal, iTerm2, Ghostty, VS Code, Cursor, Warp), so it only pings when u actually walked off. no banner while screen recording? that's macos, see [troubleshooting](docs/troubleshooting.md).
+
+## It does everything
+
+every notification option macos lets a normal app use has a flag. checked against apple's own `UserNotifications` headers. left out: stuff macos ignores, plus critical alerts and messages-style avatars, which need special apple entitlements.
+
+- **looks**: title, subtitle, body, ur own icon, sf symbols, images, audio and video
+- **answers**: buttons with styles and icons, typed replies, clicks, dismisses, timeouts
+- **behavior**: sounds, stacking, replacing in place, dock badge, quiet ones, focus filters, hidden previews
+- **time**: delays, exact times, repeats
+- **after sending**: list, remove, check permissions
+
+| | terminal-notifier | NotifiCLI | alerter | manotify |
+|---|---|---|---|---|
+| buttons and typed replies | yes | yes | yes | yes |
+| answer on stdout | yes | yes | yes | yes, plus exit codes and json |
+| click opens a url | yes | yes | no | yes, `-o` |
+| click runs a command or opens an app | yes | no | no | yes, `-x` and `--activate` |
+| ur own icon | build a copy of the app | any app's icon | private api | any image or sf symbol, one flag |
+| stays on screen | macos setting | macos setting | yes | [macos setting, per sender](docs/stay-on-screen.md) |
+| updates in place | yes | no | yes | yes, `-I` |
+| schedule | once | no | once, keeps running | once or repeating, terminal closed |
+| options from a json file | no | no | no | yes, `-f` |
+
+from each tool's own readme, december 2026. more detail: [all the ways compared](docs/send-macos-notifications-from-terminal.md)
+
+`time-sensitive` (breaks through focus) is there too, but apple locks it behind a paid dev account: sign ur own build with that entitlement and `-l time-sensitive` is already wired up. not tested with a real entitlement yet.
+
+[every flag](docs/send.md)
 
 ## Install
 
@@ -66,7 +94,7 @@ export PATH="$PWD/dist/manotify.app/Contents/MacOS:$PATH"   # put this in ur ~/.
 
 first send asks for permission: click **Allow**, don't ctrl-c it (macos counts that as "Don't Allow"; fix with `manotify settings`).
 
-everything below is the cli itself. full docs: [the wiki](https://github.com/kartinul/manotify/wiki).
+everything below is the cli itself. full docs: [every command](docs/commands.md).
 
 ## The basics
 
@@ -92,7 +120,7 @@ manotify -n ci -sf server.rack -c green -t "x"               # the icon only cou
 
 each new sender asks for permission once, then it's instant. reuse names instead of making a new one per message.
 
-add, rename, re-icon or remove them: [senders guide](https://github.com/kartinul/manotify/wiki/Guide-Senders).
+add, rename, re-icon or remove them: [senders guide](docs/custom-icon.md).
 
 ## Buttons, replies, waiting
 
@@ -111,16 +139,17 @@ tell ur agent "run `manotify --help-all`, then ping me when the build's done" an
 
 ## More
 
-the rest lives in [the wiki](https://github.com/kartinul/manotify/wiki):
+the rest lives in [the docs](docs/commands.md):
 
-- [thumbnails](https://github.com/kartinul/manotify/wiki/Guide-Thumbnails): sf symbol or image on the right, any color u throw at it
-- [click actions](https://github.com/kartinul/manotify/wiki/send#click-actions): open a url, run a command or focus an app on click, even after manotify exits
-- [progress updates](https://github.com/kartinul/manotify/wiki/Guide-Progress-updates): one banner that replaces itself in place
-- [scheduling](https://github.com/kartinul/manotify/wiki/Guide-Scheduling): `-d 10m`, `--at 10:00`, `--every tue@18:00`, fires with the terminal closed
-- [json input](https://github.com/kartinul/manotify/wiki/Guide-JSON-input): put the flags in a file, with a schema for autocomplete
-- [list](https://github.com/kartinul/manotify/wiki/list), [rm](https://github.com/kartinul/manotify/wiki/remove), [badge](https://github.com/kartinul/manotify/wiki/badge), [status](https://github.com/kartinul/manotify/wiki/status): managing what's out there
-- [all the flags](https://github.com/kartinul/manotify/wiki/send): every option `send` takes
-- [troubleshooting](https://github.com/kartinul/manotify/wiki/Guide-Troubleshooting): nothing shows up, ctrl-c'd the prompt, ssh
+- [thumbnails](docs/thumbnails.md): sf symbol or image on the right, any color u throw at it
+- [click actions](docs/send.md#click-actions): open a url, run a command or focus an app on click, even after manotify exits
+- [stay on screen](docs/stay-on-screen.md): banners that wait till u dismiss them
+- [progress updates](docs/progress.md): one banner that replaces itself in place
+- [scheduling](docs/scheduling.md): `-d 10m`, `--at 10:00`, `--every tue@18:00`, fires with the terminal closed
+- [json input](docs/json-input.md): put the flags in a file, with a schema for autocomplete
+- [list](docs/list.md), [rm](docs/remove.md), [badge](docs/badge.md), [status](docs/status.md): managing what's out there
+- [all the flags](docs/send.md): every option `send` takes
+- [troubleshooting](docs/troubleshooting.md): nothing shows up, ctrl-c'd the prompt, ssh
 
 <details><summary><b>how it works</b></summary>
 
@@ -139,7 +168,7 @@ macos only lets **apps** send notifications, a bare cli binary gets rejected. so
 
 ## Limits
 
-macos 13+, needs a logged in gui session (no ssh). `time-sensitive` and `critical` need paid apple entitlements, so they go out as normal notifications with a warning.
+macos 13+, needs a logged in gui session (no ssh). without apple's entitlement `time-sensitive` goes out as a normal notification with a warning. `critical` (ignores do not disturb) always does, apple has to approve u for that one.
 
 ## License
 
