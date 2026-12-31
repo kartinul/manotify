@@ -1,0 +1,2 @@
+{% for link in include.links %}{% assign part = link | split: ":" %}{% if part[1] == "/" %}{% assign url = "/" %}{% else %}{% assign url = part[1] | prepend: "/docs/" | append: ".html" %}{% endif %}
+<li><a href="{{ url }}"{% if page.url == url %} aria-current="page"{% endif %}>{{ part[0] }}</a></li>{% endfor %}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+<link rel="icon" href="/Resources/AppIcon-preview.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.9.0/github-markdown.css" integrity="sha384-X2shx+NJpjDz2Pj4RRV7UUJWOF5zvFlJ8H8hzDTDEK8HIYY31T157AgGG6Kjq4w0" crossorigin="anonymous">
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d1d9e0, #3d444d); --bar: light-dark(#f6f8fa, #010409); --text: light-dark(#1f2328, #f0f6fc); --link: light-dark(#0969da, #4493f8); }
+body { margin: 0; background: light-dark(#fff, #0d1117); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header { display: flex; justify-content: space-between; padding: 16px 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
+header a { color: inherit; }
+.wiki { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 24px; max-width: 1232px; margin: 0 auto; padding: 24px; align-items: start; }
+.wiki nav { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.wiki nav strong { display: block; padding: 8px 16px; background: light-dark(#f6f8fa, #151b23); border-bottom: 1px solid var(--line); }
+.wiki nav ul + strong { border-top: 1px solid var(--line); }
+.wiki nav ul { list-style: none; margin: 0; padding: 8px 16px; }
+.wiki nav li { padding: 4px 0; }
+.wiki nav [aria-current] { color: inherit; font-weight: 600; }
+.highlight :is(.c, .c1, .cm) { color: light-dark(#59636e, #9198a1); }
+.highlight :is(.s, .s1, .s2) { color: light-dark(#0a3069, #a5d6ff); }
+.highlight :is(.nb, .nt, .nv, .mi) { color: light-dark(#0550ae, #79c0ff); }
+.highlight :is(.k, .o) { color: light-dark(#cf222e, #ff7b72); }
+@media (max-width: 800px) { .wiki { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+</style>
+</head>
+<body>
+<header><span><a href="https://github.com/kartinul">kartinul</a> / <a href="/"><b>manotify</b></a></span><a href="https://github.com/kartinul/manotify">View on GitHub</a></header>
+<div class="wiki">
+<main class="markdown-body">{{ content }}</main>
+<nav aria-label="Pages">
+{% assign guides = "Home:/|All the ways to send one:send-macos-notifications-from-terminal|Custom icons:custom-icon|Thumbnails:thumbnails|Buttons and replies:buttons-and-replies|Stay on screen:stay-on-screen|Progress updates:progress|Scheduling:scheduling|JSON input:json-input|Troubleshooting:troubleshooting" | split: "|" %}
+{% assign commands = "Overview:commands|send:send|list:list|remove:remove|badge:badge|sender:sender|auth:auth|status:status|settings:settings" | split: "|" %}
+<strong>Guides</strong><ul>{% include links.html links=guides %}</ul>
+<strong>Commands</strong><ul>{% include links.html links=commands %}</ul>
+</nav>
+</div>
+</body>
+</html>
