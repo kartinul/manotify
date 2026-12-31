@@ -14,7 +14,7 @@ why i made it and what broke along the way: [the write-up on dev.to](https://dev
 <img src="docs/ship.gif" width="700" alt="a script asks ship it?, you click Ship, it prints yes">
 
 ```sh
-brew tap kartinul/tap && brew trust --formula kartinul/tap/manotify && brew install manotify
+brew install kartinul/tap/manotify
 ```
 
 ## What it's for

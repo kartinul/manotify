@@ -97,9 +97,7 @@ It can set the icon with `--app-icon` and ignore Do Not Disturb with `--ignore-d
 ## manotify
 
 ```sh
-brew tap kartinul/tap
-brew trust --formula kartinul/tap/manotify
-brew install manotify
+brew install kartinul/tap/manotify
 manotify -t "Build" -b "Finished in 42s"
 ```
 
