@@ -9,6 +9,8 @@ send native macos notifications from the terminal / command line.... that look l
 
 why not osascript or terminal-notifier? osascript shows up as Script Editor, no buttons or replies. terminal-notifier does those now, but ur own icon means building a custom copy of the app. here it's one flag.
 
+why i made it and what broke along the way: [the write-up on dev.to](https://dev.to/kartinul/i-made-a-better-way-to-send-macos-notifications-from-the-terminal-5h26).
+
 <img src="docs/ship.gif" width="700" alt="a script asks ship it?, you click Ship, it prints yes">
 
 ```sh
