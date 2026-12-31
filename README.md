@@ -30,7 +30,7 @@ brew tap kartinul/tap && brew trust --formula kartinul/tap/manotify && brew inst
 
 ## Add to Claude Code
 
-same cli, wired into claude code as hooks. [install manotify](#install) first (and `brew install jq` if ur mac doesn't have it), then in claude code:
+same cli, wired into claude code as hooks. [install manotify](#install) first, then in claude code:
 
 ```
 /plugin marketplace add kartinul/manotify

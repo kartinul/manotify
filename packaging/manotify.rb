@@ -7,6 +7,7 @@ class Manotify < Formula
   head "https://github.com/kartinul/manotify.git", branch: "main"
 
   depends_on macos: :ventura
+  uses_from_macos "jq", since: :sequoia
 
   def install
     system "scripts/bundle.sh", prefix
