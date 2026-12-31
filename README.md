@@ -21,12 +21,12 @@ brew install kartinul/tap/manotify
 
 <table>
 <tr>
-<td><b>claude code</b>, reply to the banner and it keeps going (<a href="#add-to-claude-code">plugin</a>)</td>
-<td><img src="docs/reply.gif" width="420" alt="typing a reply into a notification and the script printing it"><br><b>type a reply</b>, ur script gets the text</td>
+<td width="50%"><img src="docs/post/claude.gif" width="100%" alt="allowing a Claude Code command from a notification, then a Claude's done notification"><br><b>claude code</b>, answer from the banner and it keeps going (<a href="#add-to-claude-code">plugin</a>)</td>
+<td width="50%"><img src="docs/post/reply.gif" width="100%" alt="typing a reply into a notification"><br><b>type a reply</b>, ur script gets the text</td>
 </tr>
 <tr>
-<td><img src="docs/progress.gif" width="420" alt="one notification updating from 20% to 100%"><br><b>live progress</b>, one banner that updates in place</td>
-<td><img src="docs/build.gif" width="420" alt="build done notification with an orange hammer icon"><br><b>build done</b>, with ur own icon on the left</td>
+<td><img src="docs/post/progress.gif" width="100%" alt="one notification updating from 20% to 100%"><br><b>live progress</b>, one banner that updates in place</td>
+<td><img src="docs/post/build.png" width="100%" alt="build done notification with an orange hammer icon"><br><b>build done</b>, with ur own icon on the left</td>
 </tr>
 </table>
 
