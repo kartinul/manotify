@@ -1,6 +1,6 @@
 title: manotify
 tagline: Send macOS notifications from the terminal
-description: Send macOS notifications from the command line, with buttons, replies and your own icon. A terminal-notifier and osascript alternative.
+description: Send quick, easy macOS notifications from the command line. Any SF Symbol as the icon, plus buttons and replies. A terminal-notifier and osascript alternative.
 url: https://manotify.kartinul.me
 baseurl: ""
 theme: jekyll-theme-primer

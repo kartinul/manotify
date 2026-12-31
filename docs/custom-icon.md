@@ -1,6 +1,6 @@
 # Custom icon for macOS notifications
 
-Show ur own icon and name on the left of a notification.
+Show ur own icon and name on the left of a notification. Any SF Symbol works by name with `-sf`, and they're already on ur mac. Browse them in Apple's free [SF Symbols app](https://developer.apple.com/sf-symbols/), or use an image with `-i`.
 
 <img src="https://raw.githubusercontent.com/wiki/kartinul/manotify/img/sender.png" width="420" alt="build done notification with an orange hammer on the left">
 

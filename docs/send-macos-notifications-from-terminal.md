@@ -27,7 +27,7 @@ That's enough for a simple ping. If you want buttons, a reply box, your own icon
 - **The best-known tool, straight from Homebrew:** terminal-notifier.
 - **Using an installed app's icon by name, or Keyboard Maestro:** NotifiCLI.
 - **Ignoring Do Not Disturb, or borrowing another app's icon:** alerter.
-- **A different icon per job, repeating reminders or JSON input:** manotify.
+- **A quick notification with an SF Symbol as its icon, a different icon per job, repeating reminders or JSON input:** manotify.
 
 Checked in December 2026 against terminal-notifier 3.1.0, NotifiCLI 1.4.2, alerter 26.5 and manotify 1.4.1.
 
@@ -101,7 +101,7 @@ brew install kartinul/tap/manotify
 manotify -t "Build" -b "Finished in 42s"
 ```
 
-Give a job its own icon. The first line makes a sender called `ci`, and after that you only need the name:
+It's built to be quick: name any [SF Symbol](https://developer.apple.com/sf-symbols/) with `-sf` and that's the icon, with no image file to find. The first line makes a sender called `ci`, and after that you only need the name:
 
 ```sh
 manotify -n ci -sf hammer.fill -c orange -t "build done"

@@ -2,8 +2,15 @@
 
 <img src="Resources/AppIcon-preview.png" width="96" alt="manotify icon">
 
-send native macos notifications from the terminal / command line.... that look like they came from ur own app.
+quick and easy native macos notifications from the terminal / command line.... pick an sf symbol, that's ur icon. done.
 
+```sh
+manotify -n ci -sf hammer.fill -c orange -t "build done"
+```
+
+<img src="docs/post/icons.png" width="480" alt="five macos notifications, each with a different sf symbol as its icon">
+
+- **any sf symbol is an icon.** apple's whole set is already on ur mac, so no image files to find. any color too. browse them in apple's free [sf symbols app](https://developer.apple.com/sf-symbols/), or use ur own image
 - buttons and typed replies come back on stdout, so scripts (and claude code) can ask u stuff
 - no electron, no "Script Editor wants to send notifications" ahh popups. ~20ms a send, macos 13+
 
@@ -51,7 +58,7 @@ manotify -n claude-code -sf sparkle -c '#D97757' "claude code is hooked up"
 - **done**: claude's last message and a reply box. type the next thing and it keeps going.
 - just a ping, nothing to answer: api errors, usage limits, background agents, mcp forms.
 
-the terminal prompt stays open too, answer wherever. if u answer there the banner goes away. it stays quiet while a terminal is in front (Terminal, iTerm2, Ghostty, VS Code, Cursor, Warp), so it only pings when u actually walked off. no banner while screen recording? that's macos, see [troubleshooting](docs/troubleshooting.md).
+the terminal prompt stays open too, answer wherever. if u answer there the banner goes away. it stays quiet while a terminal is in front (Terminal, iTerm2, Ghostty, VS Code, Cursor, Warp), so it only pings when u actually walked off. no banner while screen recording? that's macos, see [troubleshooting](https://manotify.kartinul.me/docs/troubleshooting.html).
 
 ## It does everything
 
@@ -70,16 +77,16 @@ every notification option macos lets a normal app use has a flag. checked agains
 | click opens a url | yes | yes | no | yes, `-o` |
 | click runs a command or opens an app | yes | no | no | yes, `-x` and `--activate` |
 | ur own icon | build a copy of the app | any app's icon | private api | any image or sf symbol, one flag |
-| stays on screen | macos setting | macos setting | yes | [macos setting, per sender](docs/stay-on-screen.md) |
+| stays on screen | macos setting | macos setting | yes | [macos setting, per sender](https://manotify.kartinul.me/docs/stay-on-screen.html) |
 | updates in place | yes | no | yes | yes, `-I` |
 | schedule | once | no | once, keeps running | once or repeating, terminal closed |
 | options from a json file | no | no | no | yes, `-f` |
 
-from each tool's own readme, december 2026. more detail: [all the ways compared](docs/send-macos-notifications-from-terminal.md)
+from each tool's own readme, december 2026. more detail: [all the ways compared](https://manotify.kartinul.me/docs/send-macos-notifications-from-terminal.html)
 
 `time-sensitive` (breaks through focus) is there too, but apple locks it behind a paid dev account: sign ur own build with that entitlement and `-l time-sensitive` is already wired up. not tested with a real entitlement yet.
 
-[every flag](docs/send.md)
+[every flag](https://manotify.kartinul.me/docs/send.html)
 
 ## Install
 
@@ -96,7 +103,7 @@ export PATH="$PWD/dist/manotify.app/Contents/MacOS:$PATH"   # put this in ur ~/.
 
 first send asks for permission: click **Allow**, don't ctrl-c it (macos counts that as "Don't Allow"; fix with `manotify settings`).
 
-everything below is the cli itself. full docs: [every command](docs/commands.md).
+everything below is the cli itself. full docs: [every command](https://manotify.kartinul.me/docs/commands.html).
 
 ## The basics
 
@@ -122,7 +129,7 @@ manotify -n ci -sf server.rack -c green -t "x"               # the icon only cou
 
 each new sender asks for permission once, then it's instant. reuse names instead of making a new one per message.
 
-add, rename, re-icon or remove them: [senders guide](docs/custom-icon.md).
+add, rename, re-icon or remove them: [senders guide](https://manotify.kartinul.me/docs/custom-icon.html).
 
 ## Buttons, replies, waiting
 
@@ -141,17 +148,17 @@ tell ur agent "run `manotify --help-all`, then ping me when the build's done" an
 
 ## More
 
-the rest lives in [the docs](docs/commands.md):
+the rest lives in [the docs](https://manotify.kartinul.me/docs/commands.html):
 
-- [thumbnails](docs/thumbnails.md): sf symbol or image on the right, any color u throw at it
-- [click actions](docs/send.md#click-actions): open a url, run a command or focus an app on click, even after manotify exits
-- [stay on screen](docs/stay-on-screen.md): banners that wait till u dismiss them
-- [progress updates](docs/progress.md): one banner that replaces itself in place
-- [scheduling](docs/scheduling.md): `-d 10m`, `--at 10:00`, `--every tue@18:00`, fires with the terminal closed
-- [json input](docs/json-input.md): put the flags in a file, with a schema for autocomplete
-- [list](docs/list.md), [rm](docs/remove.md), [badge](docs/badge.md), [status](docs/status.md): managing what's out there
-- [all the flags](docs/send.md): every option `send` takes
-- [troubleshooting](docs/troubleshooting.md): nothing shows up, ctrl-c'd the prompt, ssh
+- [thumbnails](https://manotify.kartinul.me/docs/thumbnails.html): sf symbol or image on the right, any color u throw at it
+- [click actions](https://manotify.kartinul.me/docs/send.html#click-actions): open a url, run a command or focus an app on click, even after manotify exits
+- [stay on screen](https://manotify.kartinul.me/docs/stay-on-screen.html): banners that wait till u dismiss them
+- [progress updates](https://manotify.kartinul.me/docs/progress.html): one banner that replaces itself in place
+- [scheduling](https://manotify.kartinul.me/docs/scheduling.html): `-d 10m`, `--at 10:00`, `--every tue@18:00`, fires with the terminal closed
+- [json input](https://manotify.kartinul.me/docs/json-input.html): put the flags in a file, with a schema for autocomplete
+- [list](https://manotify.kartinul.me/docs/list.html), [rm](https://manotify.kartinul.me/docs/remove.html), [badge](https://manotify.kartinul.me/docs/badge.html), [status](https://manotify.kartinul.me/docs/status.html): managing what's out there
+- [all the flags](https://manotify.kartinul.me/docs/send.html): every option `send` takes
+- [troubleshooting](https://manotify.kartinul.me/docs/troubleshooting.html): nothing shows up, ctrl-c'd the prompt, ssh
 
 <details><summary><b>how it works</b></summary>
 
